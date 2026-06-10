@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id              String        @id @default(cuid())
+  email           String        @unique
+  walletBalance   Int           @default(1000)
+  theme           String        @default("dark")
+  lastFaucetClaim DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  workflows       Workflow[]
+  transactions    Transaction[]
+}
+
+model Workflow {
+  id             String      @id @default(cuid())
+  userId         String
+  name           String
+  triggerType    String
+  conditionType  String
+  conditionValue String
+  actionType     String
+  nodes          String?     // JSON string storing React Flow nodes
+  edges          String?     // JSON string storing React Flow edges
+  status         String      @default("Waiting") // Waiting, Triggered, Executing, Confirmed Onchain, Completed, Failed
+  workflowHash   String?     @unique
+  txHash         String?
+  network        String      @default("Rialo Devnet")
+  onchainStatus  String      @default("Pending") // Pending, Confirmed, Failed
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  executions     Execution[]
+}
+
+model Execution {
+  id          String   @id @default(cuid())
+  workflowId  String
+  status      String   @default("Executing") // Executing, Completed, Failed
+  message     String?
+  txHash      String?
+  proofHash   String?
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+  workflow    Workflow @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+}
+
+model Transaction {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // Faucet Claim, Workflow Execution, Treasury Deposit, Treasury Withdrawal, Alert Generated
+  amount    Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
