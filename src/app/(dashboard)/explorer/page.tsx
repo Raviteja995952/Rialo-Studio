@@ -92,7 +92,7 @@ export default async function ExplorerPage() {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={item.status === "Pending" ? "default" : "success"} className={item.status === "Confirmed" ? "bg-green-500/10 text-green-500 hover:bg-green-500/20" : ""}>
+                    <Badge variant={item.status === "Pending" ? "default" : "success"}>
                       {item.status}
                     </Badge>
                   </TableCell>
