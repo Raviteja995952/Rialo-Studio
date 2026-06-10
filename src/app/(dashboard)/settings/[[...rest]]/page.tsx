@@ -1,3 +1,5 @@
+"use client"
+
 import { UserProfile } from "@clerk/nextjs"
 import { ThemeSettingsPage } from "@/components/settings/theme-settings-page"
 import { Palette } from "lucide-react"
